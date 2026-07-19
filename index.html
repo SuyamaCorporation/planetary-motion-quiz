@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>惑星運動 クイズ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+<header class="p-4 border-b border-slate-700">
+  <h1 class="text-xl font-bold">惑星運動 クイズ</h1>
+  <p class="text-sm text-slate-400">太陽系惑星の公転周期・距離・特徴</p>
+</header>
+<main class="p-6 max-w-2xl mx-auto space-y-4">
+  <div class="flex gap-4 text-sm">
+    <div>問題: <span id="qn">1</span> / 20</div>
+    <div>正解: <span id="ok">0</span></div>
+  </div>
+  <div id="quiz" class="bg-slate-800 rounded p-6 space-y-3">
+    <div id="q" class="text-lg"></div>
+    <div id="opts" class="grid grid-cols-2 gap-2"></div>
+    <p id="fb" class="text-lg text-center"></p>
+    <button id="next" class="hidden w-full py-2 bg-emerald-600 rounded">次へ</button>
+  </div>
+  <div id="done" class="hidden bg-emerald-800/60 rounded p-6 text-center">
+    <h2 class="text-2xl font-bold">🌌 終了！</h2>
+    <p>正解 <span id="fok"></span>/20</p>
+    <button onclick="location.reload()" class="mt-3 px-4 py-2 bg-emerald-600 rounded">もう一度</button>
+  </div>
+</main>
+<script>
+const P=[{n:'水星',p:0.24,d:0.39,fact:'太陽に最も近い'},
+  {n:'金星',p:0.62,d:0.72,fact:'夕暮れ・明けの明星'},
+  {n:'地球',p:1.00,d:1.00,fact:'生命の惑星'},
+  {n:'火星',p:1.88,d:1.52,fact:'赤い惑星・オリンポス山'},
+  {n:'木星',p:11.86,d:5.20,fact:'太陽系最大・大赤斑'},
+  {n:'土星',p:29.46,d:9.54,fact:'美しいリング'},
+  {n:'天王星',p:84.01,d:19.19,fact:'横倒し自転'},
+  {n:'海王星',p:164.79,d:30.06,fact:'風速最大'}];
+const QS=[];
+for(const p of P){QS.push({q:`${p.n} の公転周期に最も近いのは？`,a:p.p+'年',opts:[p.p+'年',(p.p*2).toFixed(2)+'年',(p.p/2).toFixed(2)+'年',(p.p*3).toFixed(2)+'年']});
+  QS.push({q:`${p.n} の太陽からの距離(au)は？`,a:p.d+' au',opts:[p.d+' au',(p.d*1.5).toFixed(2)+' au',(p.d*0.5).toFixed(2)+' au',(p.d*2).toFixed(2)+' au']});
+  QS.push({q:`${p.n} の特徴は？`,a:p.fact,opts:[p.fact,...P.filter(x=>x!==p).slice(0,3).map(x=>x.fact)]});}
+const qs=QS.sort(()=>Math.random()-0.5).slice(0,20);
+let idx=0,ok=0;
+function render(){document.getElementById('qn').textContent=idx+1;document.getElementById('ok').textContent=ok;
+  const q=qs[idx];document.getElementById('q').textContent=q.q;
+  const opts=[...q.opts].sort(()=>Math.random()-0.5);
+  document.getElementById('opts').innerHTML='';document.getElementById('fb').textContent='';document.getElementById('next').classList.add('hidden');
+  for(const o of opts){const b=document.createElement('button');b.className='px-3 py-2 bg-slate-700 rounded hover:bg-slate-600';b.textContent=o;
+    b.onclick=()=>{if(o===q.a){ok++;document.getElementById('fb').textContent='✅ 正解';document.getElementById('fb').className='text-lg text-center text-emerald-400';}
+      else{document.getElementById('fb').textContent=`❌ 正解: ${q.a}`;document.getElementById('fb').className='text-lg text-center text-red-400';}
+      document.getElementById('opts').classList.add('pointer-events-none','opacity-70');document.getElementById('next').classList.remove('hidden');
+    };document.getElementById('opts').appendChild(b);}
+  document.getElementById('opts').classList.remove('pointer-events-none','opacity-70');}
+document.getElementById('next').onclick=()=>{idx++;if(idx>=20){document.getElementById('quiz').classList.add('hidden');document.getElementById('done').classList.remove('hidden');document.getElementById('fok').textContent=ok;}else render();};
+render();
+</script>
+</body>
+</html>
